@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Saint JW — Crypto Trader &amp; Analyst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0a0b;
+    --ink-soft:#151316;
+    --paper:#f7f4ea;
+    --paper-dim:#ece6d6;
+    --gold:#c9a24a;
+    --gold-bright:#f0cd7c;
+    --bronze:#7a4b2e;
+    --bronze-dark:#301c11;
+    --rust:#b5652f;
+    --mist:#8f8b82;
+    --green:#3fae66;
+    --cyan:#3ad6e0;
+    --line: rgba(200,162,74,0.35);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Space Grotesk', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--gold); color:var(--ink);}
+
+  #grain{
+    position:fixed; inset:0; z-index:9998; pointer-events:none;
+    opacity:.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  #progress{
+    position:fixed; top:0; left:0; height:3px; width:0%;
+    background:linear-gradient(90deg, var(--bronze), var(--gold), var(--gold-bright));
+    z-index:9997; transition:width .08s linear;
+  }
+
+  /* ---------- SPLASH / VIDEO GATE ---------- */
+  #splash{
+    position:fixed; inset:0; width:100vw; height:100vh;
+    background:radial-gradient(120% 120% at 50% 30%, #14110d 0%, #0a0a0b 60%, #050505 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    z-index:9999; cursor:pointer;
+    transition:opacity .9s ease, transform .9s ease;
+  }
+  #splash .glow{
+    position:absolute; width:480px; height:480px; border-radius:50%;
+    background:radial-gradient(circle, rgba(200,162,74,0.22) 0%, rgba(200,162,74,0) 70%);
+    animation:breathe 3.2s ease-in-out infinite;
+  }
+  @keyframes breathe{0%,100%{transform:scale(.92);opacity:.7;}50%{transform:scale(1.08);opacity:1;}}
+
+  .video-box{
+    position:relative;
+    width:min(320px, 78vw);
+    aspect-ratio:1/1;
+    border-radius:22px;
+    overflow:hidden;
+    cursor:pointer;
+    background:#000;
+    border:1px solid rgba(240,205,124,0.35);
+    box-shadow:
+      0 0 0 1px rgba(240,205,124,0.08),
+      0 0 40px 6px rgba(200,162,74,0.35),
+      0 0 90px 20px rgba(200,162,74,0.18);
+    animation:box-pulse 2.6s ease-in-out infinite;
+    transition:transform .35s ease, box-shadow .35s ease;
+  }
+  .video-box:hover{ transform:scale(1.03); }
+  @keyframes box-pulse{
+    0%,100%{ box-shadow:0 0 0 1px rgba(240,205,124,0.08), 0 0 40px 6px rgba(200,162,74,0.35), 0 0 90px 20px rgba(200,162,74,0.18); }
+    50%{ box-shadow:0 0 0 1px rgba(240,205,124,0.18), 0 0 55px 10px rgba(200,162,74,0.55), 0 0 120px 30px rgba(200,162,74,0.3); }
+  }
+  .video-box video{
+    width:100%; height:100%; object-fit:cover; display:block;
+    filter:saturate(1.05) contrast(1.05);
+  }
+  .video-box .ring{
+    position:absolute; inset:-2px; border-radius:24px;
+    border:2px solid transparent;
+    background:linear-gradient(135deg, var(--gold-bright), var(--rust), var(--gold-bright)) border-box;
+    -webkit-mask:linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;
+    mask-composite:exclude;
+    opacity:.9; pointer-events:none;
+  }
+  .video-box .play-hint{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(10,10,11,0.18);
+    pointer-events:none;
+  }
+  .play-hint .play-circle{
+    width:58px; height:58px; border-radius:50%;
+    background:rgba(10,10,11,0.55);
+    border:1px solid rgba(240,205,124,0.6);
+    display:flex; align-items:center; justify-content:center;
+    backdrop-filter:blur(2px);
+  }
+  .play-circle svg{ margin-left:3px; }
+
+  #splash .prompt{
+    position:relative;
+    font-family:'JetBrains Mono', monospace;
+    font-size:.85rem; letter-spacing:4px; text-transform:uppercase;
+    color:var(--gold-bright); font-weight:500; margin-top:1.8rem; margin-bottom:.5rem;
+    animation:pulse 2s infinite;
+  }
+  #splash .prompt-sub{
+    font-family:'JetBrains Mono', monospace; font-size:.7rem; letter-spacing:2px;
+    color:var(--mist); text-transform:uppercase;
+  }
+  @keyframes pulse{0%,100%{opacity:.45;}50%{opacity:1;}}
+  #splash.hidden{opacity:0; transform:scale(1.08); pointer-events:none;}
+
+  /* activation flash / shockwave when clicked */
+  .activate-flash{
+    position:fixed; inset:0; z-index:10000; pointer-events:none;
+    background:radial-gradient(circle at var(--fx,50%) var(--fy,50%), rgba(240,205,124,0.9) 0%, rgba(240,205,124,0.4) 22%, rgba(240,205,124,0) 60%);
+    opacity:0;
+  }
+  .activate-flash.go{
+    animation:flash-out .8s ease-out forwards;
+  }
+  @keyframes flash-out{
+    0%{opacity:0; }
+    15%{opacity:1;}
+    100%{opacity:0;}
+  }
+  .shock-ring{
+    position:fixed; z-index:10001; pointer-events:none;
+    left:var(--fx,50%); top:var(--fy,50%);
+    width:10px; height:10px; border-radius:50%;
+    border:2px solid var(--gold-bright);
+    transform:translate(-50%,-50%);
+    opacity:0;
+  }
+  .shock-ring.go{
+    animation:ring-out .9s cubic-bezier(.2,.7,.3,1) forwards;
+  }
+  @keyframes ring-out{
+    0%{ width:10px; height:10px; opacity:1; }
+    100%{ width:2600px; height:2600px; opacity:0; }
+  }
+
+  /* ---------- MAIN ---------- */
+  .main-content{
+    opacity:0; transform:translateY(30px);
+    transition:opacity 1s ease, transform 1s ease;
+  }
+  .main-content.visible{opacity:1; transform:translateY(0);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative; background:var(--paper);
+    padding:5.5rem 2rem 6rem;
+    text-align:center; overflow:hidden;
+  }
+  .hero .watermark{
+    position:absolute; top:36%; left:50%; transform:translate(-50%,-50%);
+    font-family:'Archivo Black', sans-serif;
+    font-size:min(30vw, 340px);
+    color:var(--paper-dim);
+    letter-spacing:-2px;
+    z-index:0; user-select:none; pointer-events:none;
+    -webkit-text-stroke:1px rgba(200,162,74,0.15);
+    white-space:nowrap;
+  }
+  .hero .corner-tri{
+    position:absolute; top:-20%; left:-8%; width:340px; height:340px;
+    background:linear-gradient(135deg, var(--gold) 0%, var(--rust) 100%);
+    clip-path:polygon(0 0, 100% 0, 0 100%);
+    opacity:.85; z-index:0;
+  }
+  .hero-inner{position:relative; z-index:1; max-width:900px; margin:0 auto;}
+  .verified-row{
+    display:flex; align-items:center; justify-content:center; gap:1.1rem;
+    flex-wrap:wrap; margin-bottom:2rem;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:.8rem; letter-spacing:4px;
+    text-transform:uppercase; color:var(--bronze); margin-bottom:1rem; display:block;
+  }
+  .live-dot{display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--green); margin-right:.5rem; animation:blip 1.6s ease-in-out infinite;}
+  @keyframes blip{0%,100%{opacity:1; box-shadow:0 0 0 0 rgba(63,174,102,.5);} 50%{opacity:.5; box-shadow:0 0 0 5px rgba(63,174,102,0);}}
+  .hero-title{
+    font-family:'Archivo Black', sans-serif;
+    font-size:clamp(2.4rem, 8vw, 5.4rem);
+    line-height:1; letter-spacing:-2px; color:var(--ink);
+  }
+  .hero-title .fire{-webkit-text-stroke:0;}
+  .hero-handle{
+    margin-top:.8rem; font-family:'JetBrains Mono', monospace; font-size:1rem;
+    color:var(--rust); letter-spacing:1px;
+  }
+  .hero-sub{
+    margin-top:1.4rem; font-size:1.05rem; color:var(--mist);
+    max-width:560px; margin-left:auto; margin-right:auto;
+  }
+  .hero-manifesto{
+    margin-top:2.2rem; font-family:'JetBrains Mono', monospace; font-size:.85rem;
+    letter-spacing:1px; color:var(--bronze); font-weight:700;
+    max-width:520px; margin-left:auto; margin-right:auto; line-height:1.7;
+  }
+  .scroll-cue{
+    margin-top:2.6rem; width:42px; height:42px; border-radius:50%;
+    background:var(--gold); color:var(--ink); display:inline-flex;
+    align-items:center; justify-content:center; font-size:1.1rem; text-decoration:none;
+    box-shadow:0 8px 24px rgba(200,162,74,0.4);
+    animation:bob 2.2s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+
+  /* ---------- ID CARD ---------- */
+  .id-card-wrap{background:var(--paper); padding:0 2rem 5rem; display:flex; justify-content:center;}
+  .id-card{
+    position:relative; max-width:640px; width:100%; background:#fff;
+    border:1px solid var(--line); text-align:left; padding:2.2rem 2.4rem;
+    clip-path:polygon(0 0, 100% 0, 100% 92%, 94% 100%, 0 100%);
+    box-shadow:0 20px 44px rgba(122,75,46,0.12);
+  }
+  .id-card .id-eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:.7rem; letter-spacing:3px;
+    color:var(--gold); text-transform:uppercase; margin-bottom:.8rem;
+  }
+  .id-card p.bio{font-size:1rem; line-height:1.55; color:var(--ink); margin-bottom:1.4rem;}
+  .id-meta{display:flex; flex-wrap:wrap; gap:1rem 2rem; font-family:'JetBrains Mono', monospace; font-size:.8rem; color:var(--mist);}
+  .id-meta span b{color:var(--ink); font-weight:600;}
+
+  /* ---------- TICKER ---------- */
+  .ticker-strip{
+    background:var(--ink); border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    overflow:hidden; white-space:nowrap; padding:.9rem 0;
+  }
+  .ticker-track{display:inline-flex;}
+  .ticker-track.left{animation:scroll-left 30s linear infinite;}
+  .ticker-track.right{animation:scroll-right 34s linear infinite;}
+  .ticker-track span{
+    font-family:'JetBrains Mono', monospace; font-size:.82rem; letter-spacing:2px;
+    color:var(--gold-bright); padding:0 1.6rem; text-transform:uppercase;
+    display:inline-flex; align-items:center; gap:.4rem;
+  }
+  .ticker-track span.dim{color:var(--mist);}
+  .arrow-up{color:var(--green);}
+  @keyframes scroll-left{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  @keyframes scroll-right{from{transform:translateX(-50%);}to{transform:translateX(0);}}
+
+  /* ---------- LINKS SECTION ---------- */
+  .links-section{
+    background:var(--ink); color:var(--paper); padding:6rem 2rem; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .links-section .tg-glow{
+    position:absolute; top:-120px; left:50%; transform:translateX(-50%);
+    width:500px; height:500px; border-radius:50%;
+    background:radial-gradient(circle, rgba(41,169,234,0.18) 0%, rgba(41,169,234,0) 70%);
+  }
+  .links-icon{position:relative; z-index:1; margin-bottom:1.6rem;}
+  .links-section h2{
+    position:relative; z-index:1;
+    font-family:'Archivo Black', sans-serif; font-size:clamp(2rem, 5.5vw, 3.4rem);
+    letter-spacing:-1px; margin-bottom:.8rem;
+  }
+  .links-section p{position:relative; z-index:1; color:var(--mist); max-width:480px; margin:0 auto 2.6rem;}
+  .tg-links{position:relative; z-index:1; display:flex; flex-wrap:wrap; justify-content:center; gap:1rem;}
+  .tg-btn{
+    font-family:'JetBrains Mono', monospace; font-size:.85rem; letter-spacing:1px;
+    padding:.9rem 1.8rem; border-radius:2px; text-decoration:none;
+    border:1px solid var(--line); color:var(--paper);
+    display:flex; flex-direction:column; align-items:flex-start; gap:.2rem;
+    transition:all .3s ease; min-width:190px; text-align:left;
+  }
+  .tg-btn .tg-btn-label{color:var(--mist); font-size:.65rem; letter-spacing:2px; text-transform:uppercase;}
+  .tg-btn .tg-btn-url{color:var(--gold-bright); font-weight:700;}
+  .tg-btn:hover{background:#29A9EA; border-color:#29A9EA;}
+  .tg-btn:hover .tg-btn-label, .tg-btn:hover .tg-btn-url{color:#fff;}
+  .tg-btn.primary{background:#29A9EA; border-color:#29A9EA;}
+  .tg-btn.primary .tg-btn-label, .tg-btn.primary .tg-btn-url{color:#fff;}
+  .tg-btn.x-btn{background:#000; border-color:#000;}
+  .tg-btn.x-btn .tg-btn-label, .tg-btn.x-btn .tg-btn-url{color:#fff;}
+  .tg-btn.x-btn:hover{background:#222; border-color:#222;}
+
+  /* ---------- MANIFESTO STATEMENT ---------- */
+  .fx-section{
+    position:relative; background:linear-gradient(120deg, var(--bronze-dark) 0%, var(--bronze) 55%, var(--rust) 100%);
+    color:var(--paper); padding:7rem 2rem; text-align:center;
+    clip-path:polygon(0 6%, 100% 0, 100% 94%, 0 100%);
+    margin:-3rem 0; overflow:hidden;
+  }
+  .fx-section h2{
+    font-family:'Archivo Black', sans-serif;
+    font-size:clamp(2rem, 5.4vw, 3.6rem); letter-spacing:-1px; line-height:1.1;
+  }
+  .fx-section h2 span{color:var(--gold-bright);}
+  .fx-section p{
+    margin-top:1.2rem; font-size:1rem; color:rgba(247,244,238,0.8);
+    max-width:480px; margin-left:auto; margin-right:auto;
+  }
+
+  /* ---------- ROLES ---------- */
+  .roles-section{background:var(--paper); padding:7rem 2rem 6rem; text-align:center;}
+  .roles-section .eyebrow{display:block; text-align:center;}
+  .roles-title{font-family:'Archivo Black', sans-serif; font-size:clamp(1.6rem,4vw,2.4rem); margin-bottom:2.6rem;}
+  .roles{display:flex; flex-wrap:wrap; justify-content:center; gap:1rem 1.2rem;}
+  .role-badge{
+    position:relative; overflow:hidden;
+    font-family:'JetBrains Mono', monospace;
+    border:1px solid var(--bronze); border-radius:2px;
+    padding:.8rem 1.5rem; font-size:.82rem; letter-spacing:1px; font-weight:500;
+    color:var(--ink); background:#fff;
+    transition:color .3s ease, border-color .3s ease, transform .3s ease;
+    cursor:default;
+  }
+  .role-badge::after{
+    content:''; position:absolute; top:0; left:-120%; width:60%; height:100%;
+    background:linear-gradient(120deg, transparent, rgba(200,162,74,0.55), transparent);
+    transition:left .55s ease;
+  }
+  .role-badge:hover{color:var(--gold-bright); border-color:var(--gold); transform:translateY(-4px); background:var(--ink);}
+  .role-badge:hover::after{left:120%;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--ink); color:var(--mist); padding:2rem 2rem;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;
+    font-family:'JetBrains Mono', monospace; font-size:.8rem; letter-spacing:1px;
+  }
+  footer a{color:var(--gold-bright); text-decoration:none;}
+  footer .back-top{border:1px solid var(--line); padding:.5rem 1rem; border-radius:2px; color:var(--paper); text-decoration:none;}
+  footer .back-top:hover{background:var(--gold); color:var(--ink); border-color:var(--gold);}
+
+  @media (max-width:600px){
+    .hero{padding:4rem 1.2rem 4rem;}
+    .fx-section{clip-path:polygon(0 3%, 100% 0, 100% 97%, 0 100%); padding:5rem 1.4rem;}
+    .tg-btn{min-width:150px;}
+    footer{flex-direction:column; text-align:center;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;}
+  }
+</style>
+</head>
+<body>
+
+  <div id="grain"></div>
+  <div id="progress"></div>
+
+  <!-- SPLASH / VIDEO GATE -->
+  <div id="splash">
+    <div class="glow"></div>
+    <div class="video-box" id="videoBox" tabindex="0" role="button" aria-label="Enter site">
+      <video id="gateVideo" autoplay muted loop playsinline>
+        <!--
+          REPLACE THE LINE BELOW with your own 5-second looping clip.
+          Upload your video file and point src at it, e.g. src="intro.mp4"
+        -->
+        <source src="REPLACE_WITH_YOUR_VIDEO.mp4" type="video/mp4">
+      </video>
+      <div class="ring"></div>
+      <div class="play-hint">
+        <div class="play-circle">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M6 4L16 10L6 16V4Z" fill="#f0cd7c"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="prompt">Tap to enter</div>
+    <div class="prompt-sub">Saint JW · Crypto Desk</div>
+  </div>
+
+  <div class="activate-flash" id="activateFlash"></div>
+  <div class="shock-ring" id="shockRing"></div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content" id="mainContent">
+
+    <section class="hero">
+      <span class="watermark" id="watermark">SAINT</span>
+      <div class="corner-tri"></div>
+      <div class="hero-inner">
+        <span class="eyebrow"><span class="live-dot"></span>Verified Trader</span>
+        <div class="verified-row">
+          <svg width="40" height="40" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Verified" role="img">
+            <circle cx="22" cy="22" r="21" fill="#3aa0f3"/>
+            <path d="M14 22.5L19.5 28L30 16" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </div>
+        <h1 class="hero-title">SAINT <span>JW</span> <span class="fire">🔥</span></h1>
+        <div class="hero-handle">@saintwj26 &nbsp;·&nbsp; Crypto Trader</div>
+        <p class="hero-sub">Crypto Trader · Analyst · Web3 Enthusiast — results-driven, every day.</p>
+        <p class="hero-manifesto">RESULTS OVER NOISE 📈🔥<br>Reading charts, tracking on-chain flow, and sharing the calls that matter.<br>Web3 is the future — we build here every day.</p>
+        <a href="#links" class="scroll-cue" id="scrollCue">↓</a>
+      </div>
+    </section>
+
+    <div class="id-card-wrap">
+      <div class="id-card">
+        <div class="id-eyebrow">Profile</div>
+        <p class="bio">Crypto Trader || Analyst || Web3 Enthusiast || results-driven. Sharing analysis, signals, and honest market takes with the community.</p>
+        <div class="id-meta">
+          <span>💹 <b>Crypto &amp; Web3</b></span>
+          <span>📊 <b>Market Analyst</b></span>
+          <span>🎯 <b>Results-Driven</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticker-strip">
+      <div class="ticker-track left" id="tickerLeft"></div>
+    </div>
+
+    <section class="links-section" id="links">
+      <div class="tg-glow"></div>
+      <svg class="links-icon" width="90" height="90" viewBox="0 0 32 32" aria-label="Telegram" role="img">
+        <circle cx="16" cy="16" r="16" fill="#29A9EA"/>
+        <path d="M7.2 15.8L22.6 9.9c.7-.26 1.32.17 1.09 1.22l-2.62 12.35c-.19.87-.7 1.08-1.42.68l-3.94-2.9-1.9 1.83c-.21.21-.39.39-.79.39l.28-4.02 7.32-6.62c.32-.28-.07-.44-.49-.16l-9.05 5.7-3.9-1.22c-.85-.27-.86-.85.18-1.25z" fill="#fff"/>
+      </svg>
+      <h2>Connect With Saint</h2>
+      <p>Charts, calls and market talk — live across X and Telegram. Pick your link below.</p>
+      <div class="tg-links">
+        <a href="https://x.com/saintwj26" target="_blank" class="tg-btn x-btn">
+          <span class="tg-btn-label">X (Twitter)</span>
+          <span class="tg-btn-url">@saintwj26</span>
+        </a>
+        <a href="https://t.me/tradewithsaintjw" target="_blank" class="tg-btn primary">
+          <span class="tg-btn-label">Telegram Channel</span>
+          <span class="tg-btn-url">t.me/tradewithsaintjw</span>
+        </a>
+        <a href="https://t.me/Saint2628" target="_blank" class="tg-btn">
+          <span class="tg-btn-label">Telegram Profile</span>
+          <span class="tg-btn-url">t.me/Saint2628</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="ticker-strip">
+      <div class="ticker-track right" id="tickerRight"></div>
+    </div>
+
+    <section class="fx-section">
+      <h2>RESULTS-DRIVEN <span>ALWAYS</span> 📈</h2>
+      <p>No noise, no shortcuts. We read the charts, track the flow, and call it straight.</p>
+    </section>
+
+    <section class="roles-section">
+      <span class="eyebrow">What I Do</span>
+      <h2 class="roles-title">Trading and analyzing crypto, daily</h2>
+      <div class="roles">
+        <span class="role-badge">CRYPTO TRADER</span>
+        <span class="role-badge">MARKET ANALYST</span>
+        <span class="role-badge">WEB3 ENTHUSIAST</span>
+        <span class="role-badge">RESULTS-DRIVEN</span>
+        <span class="role-badge">DAILY SIGNALS</span>
+      </div>
+    </section>
+
+    <footer>
+      <span>© Saint JW</span>
+      <span>
+        <a href="https://t.me/tradewithsaintjw" target="_blank">Telegram</a> ·
+        <a href="https://x.com/saintwj26" target="_blank">X</a>
+      </span>
+      <a href="#" class="back-top">Back to top ↑</a>
+    </footer>
+
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const splash = document.getElementById('splash');
+    const main = document.getElementById('mainContent');
+    const watermark = document.getElementById('watermark');
+    const progress = document.getElementById('progress');
+    const videoBox = document.getElementById('videoBox');
+    const gateVideo = document.getElementById('gateVideo');
+    const flash = document.getElementById('activateFlash');
+    const ring = document.getElementById('shockRing');
+
+    /* ---------- ticker content ---------- */
+    const tickerItems = [
+      'CRYPTO TRADER','ANALYST','WEB3 ENTHUSIAST','RESULTS-DRIVEN','@SAINTWJ26','JOIN THE CHANNEL','READ THE CHARTS','TRADE SMART'
+    ];
+    function buildTicker(el){
+      const frag = document.createDocumentFragment();
+      for(let rep=0; rep<2; rep++){
+        tickerItems.forEach((t,i)=>{
+          const s = document.createElement('span');
+          s.textContent = t;
+          frag.appendChild(s);
+          const d = document.createElement('span');
+          d.className = 'dim';
+          d.textContent = (i % 2 === 0) ? '▲' : '/';
+          if(i % 2 === 0) d.classList.add('arrow-up');
+          frag.appendChild(d);
+        });
+      }
+      el.appendChild(frag);
+    }
+    buildTicker(document.getElementById('tickerLeft'));
+    buildTicker(document.getElementById('tickerRight'));
+
+    /* ---------- tech "tu-tun" sound via Web Audio API ---------- */
+    let audioCtx;
+    function playTechSound(){
+      try{
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+
+        function blip(startOffset, freqStart, freqEnd, dur, gain){
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freqStart, now + startOffset);
+          osc.frequency.exponentialRampToValueAtTime(freqEnd, now + startOffset + dur);
+          g.gain.setValueAtTime(0.0001, now + startOffset);
+          g.gain.exponentialRampToValueAtTime(gain, now + startOffset + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + dur + 0.02);
+        }
+        /* "Tu" - lower, short */
+        blip(0, 340, 520, 0.11, 0.09);
+        /* "tun" - higher, slightly longer, with a touch of shimmer */
+        blip(0.13, 620, 980, 0.16, 0.11);
+
+        /* subtle shimmer layer for a techy sheen */
+        const noise = audioCtx.createOscillator();
+        const noiseGain = audioCtx.createGain();
+        noise.type = 'sawtooth';
+        noise.frequency.setValueAtTime(1400, now + 0.13);
+        noise.frequency.exponentialRampToValueAtTime(2600, now + 0.28);
+        noiseGain.gain.setValueAtTime(0.0001, now + 0.13);
+        noiseGain.gain.exponentialRampToValueAtTime(0.02, now + 0.15);
+        noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+        noise.connect(noiseGain);
+        noiseGain.connect(audioCtx.destination);
+        noise.start(now + 0.13);
+        noise.stop(now + 0.32);
+      }catch(e){ /* audio not available, fail silently */ }
+    }
+
+    /* ---------- splash dismiss with glow shockwave + sound ---------- */
+    let dismissed = false;
+    function dismissSplash(e) {
+      if(dismissed) return;
+      dismissed = true;
+
+      /* position the shockwave / flash at the click point (or center of box) */
+      let x = '50%', y = '50%';
+      if(e && e.clientX !== undefined && e.clientX !== 0){
+        x = e.clientX + 'px'; y = e.clientY + 'px';
+      } else {
+        const r = videoBox.getBoundingClientRect();
+        x = (r.left + r.width/2) + 'px'; y = (r.top + r.height/2) + 'px';
+      }
+      flash.style.setProperty('--fx', x);
+      flash.style.setProperty('--fy', y);
+      ring.style.setProperty('--fx', x);
+      ring.style.setProperty('--fy', y);
+
+      playTechSound();
+      flash.classList.add('go');
+      ring.classList.add('go');
+      videoBox.style.transform = 'scale(1.12)';
+      videoBox.style.boxShadow = '0 0 0 1px rgba(240,205,124,0.4), 0 0 90px 20px rgba(240,205,124,0.8), 0 0 160px 50px rgba(240,205,124,0.4)';
+
+      setTimeout(() => {
+        splash.classList.add('hidden');
+        setTimeout(() => { main.classList.add('visible'); }, 500);
+      }, 380);
+    }
+    videoBox.addEventListener('click', dismissSplash);
+    videoBox.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); dismissSplash(e); }
+    });
+    videoBox.addEventListener('touchstart', function(e) {
+      e.preventDefault();
+      dismissSplash(e.touches && e.touches[0] ? e.touches[0] : e);
+    }, { passive:false });
+
+    /* try to play video (in case autoplay is blocked on some browsers) */
+    gateVideo.play().catch(()=>{});
+
+    /* ---------- back to top ---------- */
+    document.querySelector('.back-top').addEventListener('click', function(e){
+      e.preventDefault();
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+
+    /* ---------- scroll-cue (down arrow) ---------- */
+    document.getElementById('scrollCue').addEventListener('click', function(e){
+      e.preventDefault();
+      const target = document.getElementById('links');
+      if(target) target.scrollIntoView({ behavior:'smooth' });
+    });
+
+    /* ---------- scroll: parallax watermark + progress bar ---------- */
+    function onScroll(){
+      const y = window.scrollY;
+      watermark.style.transform = `translate(-50%, calc(-50% + ${y*0.12}px))`;
+      const doc = document.documentElement;
+      const pct = (y / (doc.scrollHeight - doc.clientHeight)) * 100;
+      progress.style.width = pct + '%';
+    }
+    window.addEventListener('scroll', onScroll, { passive:true });
+  });
+  </script>
+
+</body>
+</html>
