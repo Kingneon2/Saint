@@ -81,7 +81,7 @@
     0%,100%{ box-shadow:0 0 0 1px rgba(240,205,124,0.08), 0 0 40px 6px rgba(200,162,74,0.35), 0 0 90px 20px rgba(200,162,74,0.18); }
     50%{ box-shadow:0 0 0 1px rgba(240,205,124,0.18), 0 0 55px 10px rgba(200,162,74,0.55), 0 0 120px 30px rgba(200,162,74,0.3); }
   }
-  .video-box video{
+  .video-box img{
     width:100%; height:100%; object-fit:cover; display:block;
     filter:saturate(1.05) contrast(1.05);
   }
@@ -358,13 +358,11 @@
   <div id="splash">
     <div class="glow"></div>
     <div class="video-box" id="videoBox" tabindex="0" role="button" aria-label="Enter site">
-      <video id="gateVideo" autoplay muted loop playsinline>
-        <!--
-          REPLACE THE LINE BELOW with your own 5-second looping clip.
-          Upload your video file and point src at it, e.g. src="intro.mp4"
-        -->
-        <source src="REPLACE_WITH_YOUR_VIDEO.mp4" type="video/mp4">
-      </video>
+      <!--
+        REPLACE THE src BELOW with your own image.
+        Upload your image file and point src at it, e.g. src="profile.jpg"
+      -->
+      <img id="gateImage" src="REPLACE_WITH_YOUR_IMAGE.jpg" alt="Saint JW">
       <div class="ring"></div>
       <div class="play-hint">
         <div class="play-circle">
@@ -482,7 +480,6 @@
     const watermark = document.getElementById('watermark');
     const progress = document.getElementById('progress');
     const videoBox = document.getElementById('videoBox');
-    const gateVideo = document.getElementById('gateVideo');
     const flash = document.getElementById('activateFlash');
     const ring = document.getElementById('shockRing');
 
@@ -589,9 +586,6 @@
       e.preventDefault();
       dismissSplash(e.touches && e.touches[0] ? e.touches[0] : e);
     }, { passive:false });
-
-    /* try to play video (in case autoplay is blocked on some browsers) */
-    gateVideo.play().catch(()=>{});
 
     /* ---------- back to top ---------- */
     document.querySelector('.back-top').addEventListener('click', function(e){
